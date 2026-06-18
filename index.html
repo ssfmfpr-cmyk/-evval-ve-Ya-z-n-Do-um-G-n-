@@ -1,0 +1,233 @@
+let moveForward = 0;
+let moveRight = 0;
+
+// Joystick'ten gelen veriyi okuma (Basitleştirilmiş mantık)
+function updatePlayerMovement() {
+    // moveForward ve moveRight değerlerini joystick'in açısına göre güncelle
+    // Örneğin:
+    player.position.z -= moveForward * 0.5;
+    player.position.x += moveRight * 0.5;
+}
+
+// Bunu ana döngüne (animate fonksiyonu) eklemelisin:
+function animate() {
+    requestAnimationFrame(animate);
+    updatePlayerMovement();
+    renderer.render(scene, camera);
+}
+<!-- HTML kısmı -->
+<div id="joystick-container" style="position: absolute; bottom: 50px; left: 50px; width: 100px; height: 100px; background: rgba(255,255,255,0.2); border-radius: 50%; border: 2px solid white;"></div>
+// NPC Karakteri
+const npcGeometry = new THREE.BoxGeometry(5, 10, 5);
+const npcMaterial = new THREE.MeshStandardMaterial({ color: 0xff00ff });
+const npc = new THREE.Mesh(npcGeometry, npcMaterial);
+npc.position.set(10, 5, -25);
+scene.add(npc);
+
+// NPC'nin üzerindeki isim tabelası (Sprite)
+function createLabel(text) {
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    context.font = 'Bold 40px Arial';
+    context.fillStyle = 'white';
+    context.fillText(text, 0, 50);
+    
+    const texture = new THREE.CanvasTexture(canvas);
+    const spriteMaterial = new THREE.SpriteMaterial({ map: texture });
+    const sprite = new THREE.Sprite(spriteMaterial);
+    
+    sprite.scale.set(20, 10, 1);
+    sprite.position.set(10, 15, -25); // NPC'nin kafasının biraz üstü
+    scene.add(sprite);
+}
+
+// Fonksiyonu çağır
+createLabel("Parti Sorumlusu");
+<!-- HTML Kısmı -->
+<div id="dialogue-box" style="display:none; position:absolute; bottom:50px; left:20%; width:60%; background:rgba(0,0,0,0.8); color:white; padding:20px; border-radius:10px; font-size:20px; text-align:center; border: 3px solid #ffcc00;">
+    Şevval ve Yağız'ın doğum gününe hoş geldiniz! Umarım Şevval ve Yağız değilsinizdir 😃
+</div>
+// 1. Ses için gerekli olan 'AudioListener' oluştur
+const listener = new THREE.AudioListener();
+camera.add(listener);
+
+// 2. Ses kaynağını tanımla
+const sound = new THREE.Audio(listener);
+const audioLoader = new THREE.AudioLoader();
+
+// 3. Ses dosyasını yükle ve çal
+audioLoader.load('sounds/tadaa.mp3', function(buffer) {
+    sound.setBuffer(buffer);
+    sound.setLoop(false); // Sadece bir kez çalması için
+    sound.setVolume(0.5); // Ses seviyesini ayarla
+    
+    // Oyun başlar başlamaz çalması için:
+    sound.play();
+});
+// Dünya kurucu fonksiyonu
+function initBirthdayWorld() {
+    // 1. Zemin (Çim)
+    const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(100, 100),
+        new THREE.MeshLambertMaterial({ color: 0x7cfc00 }) // Canlı yeşil
+    );
+    ground.rotation.x = -Math.PI / 2;
+    scene.add(ground);
+
+    // 2. "Mustafa'nın Evi" (Basit bir box)
+    const house = new THREE.Mesh(
+        new THREE.BoxGeometry(20, 20, 20),
+        new THREE.MeshStandardMaterial({ color: 0xffcc00 }) // Altın sarısı/Sarı ev
+    );
+    house.position.set(0, 10, -30);
+    scene.add(house);
+
+    // 3. Gökyüzü ışığı (Güneş etkisi)
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+    
+    const sun = new THREE.DirectionalLight(0xffffff, 1);
+    sun.position.set(10, 20, 10);
+    scene.add(sun);
+}
+// 1. NPC Karakterini Oluşturma
+const npcGeometry = new THREE.BoxGeometry(5, 10, 5);
+const npcMaterial = new THREE.MeshStandardMaterial({ color: 0xff00ff }); // Mor bir karakter
+const npc = new THREE.Mesh(npcGeometry, npcMaterial);
+npc.position.set(10, 5, -25);
+scene.add(npc);
+
+// 2. Konuşma Kutusu (HTML/CSS)
+// Bunu HTML'e ekle (başlangıçta gizli olsun)
+/*
+<div id="dialogue-box" style="display:none; position:absolute; bottom:50px; left:20%; width:60%; background:rgba(0,0,0,0.7); color:white; padding:20px; border-radius:10px; font-size:20px;">
+    Merhaba! 6 Temmuz'daki büyük doğum günü partisine hazır mısın?
+</div>
+*/
+
+// 3. Yakınlık Algılama ve Konuşma Animasyonu
+function checkProximity() {
+    const distance = player.position.distanceTo(npc.position);
+    const dialogueBox = document.getElementById('dialogue-box');
+    
+    if (distance < 15) { // Karakter yaklaştığında
+        dialogueBox.style.display = "block";
+        // NPC'yi hafifçe yukarı aşağı zıplat (konuşma animasyonu)
+        npc.position.y = 5 + Math.sin(Date.now() * 0.005) * 1; 
+    } else {
+        dialogueBox.style.display = "none";
+    }
+}
+setTimeout(() => {
+    const msg = document.getElementById('welcome-message');
+    msg.style.transition = "opacity 2s";
+    msg.style.opacity = "0";
+}, 5000); // 5 saniye sonra kaybolur
+<div id="welcome-message" style="position: absolute; top: 20%; width: 100%; text-align: center; color: white; font-family: sans-serif; font-size: 48px; font-weight: bold; text-shadow: 2px 2px 8px #ff0000; pointer-events: none;">
+    DOĞUM GÜNÜNE HOŞ GELDİN!
+</div>
+// Harfi tanımlarken (Global değişken olarak)
+let birthdayLetter;
+
+// Harfi oluşturduğumuz fonksiyon
+function createRotatingLetter(scene) {
+    const loader = new THREE.FontLoader();
+    loader.load('fonts/helvetiker_bold.typeface.json', (font) => {
+        const geometry = new THREE.TextGeometry("R", {
+            font: font,
+            size: 5,
+            height: 1,
+        });
+        
+        // Işık saçması için Emissive özellikli malzeme
+        const material = new THREE.MeshPhongMaterial({ 
+            color: 0xff0000,
+            emissive: 0xff0000, 
+            emissiveIntensity: 0.5 
+        });
+        
+        birthdayLetter = new THREE.Mesh(geometry, material);
+        birthdayLetter.position.set(0, 30, 0); // Binanın uygun yerinde
+        scene.add(birthdayLetter);
+    });
+}
+
+// Animasyon Döngüsü
+function animate() {
+    requestAnimationFrame(animate);
+    
+    // Harfi kendi ekseninde döndür
+    if (birthdayLetter) {
+        birthdayLetter.rotation.y += 0.02; 
+    }
+    
+    renderer.render(scene, camera);
+}
+// 1. Zemin (Bahçe)
+const grassGeometry = new THREE.PlaneGeometry(50, 50);
+const grassMaterial = new THREE.MeshBasicMaterial({ color: 0x4a9d4a });
+const ground = new THREE.Mesh(grassGeometry, grassMaterial);
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+// 2. Ev Gövdesi
+const houseBody = new THREE.Mesh(
+    new THREE.BoxGeometry(10, 8, 10),
+    new THREE.MeshStandardMaterial({ color: 0xd2b48c }) // Ahşap tonu
+);
+houseBody.position.set(0, 4, -15);
+scene.add(houseBody);
+
+// 3. Ev Çatısı (Basit üçgen prizma mantığı)
+const roof = new THREE.Mesh(
+    new THREE.ConeGeometry(8, 5, 4),
+    new THREE.MeshStandardMaterial({ color: 0x8b4513 })
+);
+roof.position.set(0, 10.5, -15);
+roof.rotation.y = Math.PI / 4;
+scene.add(roof);
+// Sahne kurulumu (Bloklu atmosfer)
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb); // Gökyüzü mavisi
+
+// 1. Zemin (Yeşil düzlem)
+const geometry = new THREE.PlaneGeometry(200, 200);
+const material = new THREE.MeshLambertMaterial({ color: 0x4ade80 });
+const plane = new THREE.Mesh(geometry, material);
+plane.rotation.x = -Math.PI / 2;
+scene.add(plane);
+
+// 2. Bina (Üzerine yazı yazacağımız yapı)
+function createBuilding(x, z, text) {
+    const box = new THREE.Mesh(
+        new THREE.BoxGeometry(20, 50, 20),
+        new THREE.MeshLambertMaterial({ color: 0xffffff })
+    );
+    box.position.set(x, 25, z);
+    scene.add(box);
+    
+    // Buraya TextGeometry ile "DOĞUM GÜNÜNÜZ KUTLU OLSUN" eklenecek
+    console.log("Bina eklendi, yazı eklenebilir durumda.");
+}
+
+createBuilding(-30, -30);
+// Harfi oluşturup binanın üzerine yerleştirme
+function addLetterToBuilding(building, letter) {
+    const loader = new THREE.FontLoader();
+    
+    // Not: Font dosyanın (json formatında) proje klasöründe olması gerekir
+    loader.load('fonts/helvetiker_bold.typeface.json', function (font) {
+        const geometry = new THREE.TextGeometry(letter, {
+            font: font,
+            size: 10,
+            height: 2,
+        });
+        
+        const material = new THREE.MeshPhongMaterial({ color: 0xff0000 }); // "R" harfi için kırmızı
+        const mesh = new THREE.Mesh(geometry, material);
+        
+        // "R" harfinin binanın ön yüzünde durması için:
+        mesh.position.set(building.position.x - 5, building.position.y + 10, building.position.z + 10.1);
+        scene.add(mesh);
+    });
+}
